@@ -1,14 +1,27 @@
 # Changelog
 
-## 0.5.1 — 2026-12-04
+## 0.5.1 — 2026-12-07
 
-Follow-up to the catalog reading of 0.5.0, which accepted the release and asked for one change.
+Follow-up to the catalog reading of 0.5.0, which accepted the release and asked for one change,
+plus the first two pull requests from the Music Assistant maintainers.
 
 - **The default chime URL no longer follows `main`.** It is pinned to the commit that published
   `shazam_nowplaying/chime.mp3` (`c8ef611`), so the clip cannot change without a new commit —
   the immutability the adjacent comment always claimed. The saved value of an existing install is
   untouched; the new default applies to new setups.
 - **A test guards the pin**: the default must name a full 40-character commit and no branch.
+- **The source name is no longer on the album line by default** (pull request #1, thanks
+  `marcelveldt`). Music Assistant shows the playing source on a line of its own, so the card said
+  it twice: "Rumours · Line-in (Turntable Pi)" above the source line.
+  The option now defaults to off, and the fallback that clears the song when a side ends no longer
+  depends on it — it reports an empty title and Music Assistant names the source itself. An
+  existing install keeps whatever it has saved.
+- **The recognition window is prepared off the event loop** (pull request #2, thanks
+  `balloobbot`). The downconversion and the level statistics ran in pure Python on the server's
+  event loop, most of a second on a small ARM host, so a live input streamed alongside AirPlay
+  stuttered each time a window was prepared. They now use numpy and run on the server's analysis
+  pool: a 12-second stereo window takes about 13 ms instead of about 356 ms, and the output is
+  unchanged sample for sample. A NaN float sample becomes silence rather than a full-scale click.
 
 ## 0.5.0 — 2026-12-03
 
